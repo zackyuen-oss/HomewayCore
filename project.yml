@@ -1,0 +1,65 @@
+# XcodeGen spec: generates HomeWay.xcodeproj
+#   brew install xcodegen
+#   xcodegen generate
+# Then open HomeWay.xcodeproj, pick your Team under Signing & Capabilities for
+# both targets, and change "com.example" below to your own bundle ID prefix.
+name: HomeWay
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  createIntermediateGroups: true
+
+packages:
+  HomewayCore:
+    path: Packages/HomewayCore
+
+targets:
+  HomeWay:
+    type: application
+    platform: iOS
+    sources:
+      - path: HomeWay
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: HomewayCore
+      - target: HomeWayWatch
+    info:
+      path: HomeWay/Info.plist
+      properties:
+        CFBundleDisplayName: HomeWay
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSLocationWhenInUseUsageDescription: HomeWay uses your location once to set the home address.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.homeway
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+
+  HomeWayWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: HomeWayWatch
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: HomewayCore
+    info:
+      path: HomeWayWatch/Info.plist
+      properties:
+        CFBundleDisplayName: HomeWay
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.example.homeway
+        # Background location. Verify this works on a real watch (see README).
+        WKBackgroundModes:
+          - location
+        NSLocationWhenInUseUsageDescription: HomeWay uses the watch location to help the wearer get home and to tell their caregiver if they are far from home.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.homeway.watchkitapp
+        SWIFT_VERSION: "5.9"
